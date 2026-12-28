@@ -117,7 +117,7 @@ fun WebUIActivity.initWebView(fs: FileSystemManager?, state: WebUIState) {
             val fileName = runCatching { Uri.parse(url).lastPathSegment }.getOrNull()
             downloadInterface.downloadUrl(url, fileName)
         }
-        setWebViewClient(createWebViewClient(state, assetLoader))
+        webViewClient = createWebViewClient(state, assetLoader)
         webChromeClient = createWebChromeClient(state)
         val targetUrl = state.remoteUrl ?: "https://$WEB_DOMAIN/index.html"
         val performLoad = {
