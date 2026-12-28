@@ -1,3 +1,4 @@
+-dontobfuscate
 -repackageclasses
 -allowaccessmodification
 -overloadaggressively
