@@ -21,11 +21,16 @@ abstract class ExternalProcessValueSource : ValueSource<String, ExternalProcessV
 
     override fun obtain(): String {
         val output = ByteArrayOutputStream()
-        execOperations.exec {
-            commandLine(parameters.command.get())
-            standardOutput = output
+        return try {
+            val result = execOperations.exec {
+                commandLine(parameters.command.get())
+                standardOutput = output
+                isIgnoreExitValue = true
+            }
+            if (result.exitValue == 0) output.toString().trim() else ""
+        } catch (_: Exception) {
+            ""
         }
-        return output.toString().trim()
     }
 }
 
@@ -38,11 +43,11 @@ val keystoreProperties = if (keystorePropertiesFile.exists() && keystoreProperti
 
 val gitDescribeProvider = providers.of(ExternalProcessValueSource::class) {
     parameters.command.set(listOf("git", "describe", "--tags", "--abbrev=0"))
-}
+}.map { it.ifEmpty { "1.0.0" } }
 
 val gitCommitCountProvider = providers.of(ExternalProcessValueSource::class) {
     parameters.command.set(listOf("git", "rev-list", "--count", "HEAD"))
-}.map { it.toInt() }
+}.map { it.toIntOrNull() ?: 1 }
 
 android {
     namespace = "io.github.a13e300.ksuwebui"
